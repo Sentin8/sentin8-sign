@@ -132,6 +132,12 @@ graph TD
   signer row + outbox event row commit together.
 - **Expiry sweep** - a Cron proxy-back schedule flips stale `open`
   requests to `expired` daily.
+- **Liveness reports identity** - `/v1/health` returns the platform
+  `LiveHealth` shape (`status`, `service`, `version`, `build`, plus
+  `active_connections` when the shell's traffic gauge is mounted). The
+  service mounts its own health route, and Captain's monitor is the only
+  writer of an instance's version/build, so a body without those keys
+  leaves the service's version empty in `make status`.
 - No `unsafe` code.
 
 ## 6. Testing Strategy

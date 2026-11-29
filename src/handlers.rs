@@ -1203,13 +1203,27 @@ pub struct ScheduleRunRequest {
 // ── Health ────────────────────────────────────────────────────────────────
 
 /// `GET /v1/health` - service health (own payload).
+///
+/// The body carries the binary identity (`version`, `build`) and, when the
+/// shell registered the traffic counter, the `active_connections` gauge.
+/// Captain's monitor learns an instance's version from this payload alone
+/// (DESIGN.md section 5), so the keys are part of the endpoint contract.
 #[utoipa::path(
     get,
     operation_id = "sign.health",
     path = "/v1/health",
-    responses((status = 200, description = "Service healthy")),
+    responses((status = 200, description = "Liveness (version, build, active connections)", body = sentin8::middleware::health::LiveHealth)),
     tag = "health",
 )]
-pub async fn health_handler() -> &'static str {
-    "ok"
+pub async fn health_handler() -> axum::Json<serde_json::Value> {
+    let mut payload = serde_json::json!({
+        "status": "ok",
+        "service": "sentin8:sign",
+        "version": sentin8::build_info::id(),
+        "build": sentin8::build_info::build_hash(),
+    });
+    if let Some(n) = sentin8::middleware::traffic_counter::process_active_connections() {
+        payload["active_connections"] = serde_json::json!(n);
+    }
+    axum::Json(payload)
 }
