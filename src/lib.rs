@@ -8,7 +8,7 @@
 #![deny(missing_docs)]
 #![forbid(unsafe_code)]
 
-/// Admin UI (RFW) handlers.
+/// Admin UI (SDUI) handlers.
 pub mod admin_ui;
 /// Auth token verification helpers.
 pub mod auth;

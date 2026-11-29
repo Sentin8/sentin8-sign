@@ -70,7 +70,7 @@ use crate::handlers;
         (name = "policy", description = "Shield policy administration (shared surface)"),
         (name = "sign", description = "Sentin8:Sign - electronic signature ceremonies (AdES/QES, session-bound signer approval, append-only evidence)"),
         (name = "internal", description = "Internal proxy-back targets (Cron schedules)"),
-        (name = "admin-ui", description = "RFW admin UI"),
+        (name = "admin-ui", description = "SDUI admin UI"),
     ),
 )]
 pub struct SignOpenApi;

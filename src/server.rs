@@ -64,7 +64,7 @@ pub fn routes(
             "/v1/internal/schedules/run",
             post(handlers::internal_schedules_run),
         )
-        // ── Admin UI (RFW) ─────────────────────────────────────────────
+        // ── Admin UI (SDUI) ─────────────────────────────────────────────
         .route("/v1/admin/ui/{*page}", get(crate::admin_ui::get_admin_ui))
         .route("/v1/admin/{resource}", get(crate::admin_ui::get_admin_data))
         .route(

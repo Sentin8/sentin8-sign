@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright Contributors to the Sentin8:Sign
 // SPDX-License-Identifier: Apache-2.0
 
-//! Sentin8:Sign Admin UI handlers - RFW definitions.
+//! Sentin8:Sign Admin UI handlers - SDUI definitions.
 //! Served from `GET /v1/admin/ui/{page}`, rendered by Sentin8:Dash at runtime.
 
 use crate::handlers::AppState;
@@ -12,9 +12,9 @@ use axum::{
     http::{HeaderMap, StatusCode},
     Json,
 };
-use sentin8::rfw::page::*;
-use sentin8::rfw::response::AdminUiResponse;
-use sentin8::rfw::widget::*;
+use sentin8::sdui::page::*;
+use sentin8::sdui::response::AdminUiResponse;
+use sentin8::sdui::widget::*;
 use serde::Deserialize;
 
 /// Resolve the effective env_id for admin operations.
@@ -79,16 +79,16 @@ const WRITE_SCOPES: &[&str] = &[
     "sentin8:sys:env:admin",
 ];
 
-/// `GET /v1/admin/ui/{page}` - RFW page definitions.
+/// `GET /v1/admin/ui/{page}` - SDUI page definitions.
 #[utoipa::path(
     get,
     path = "/v1/admin/ui/{page}",
     params(
-        ("page" = String, Path, description = "RFW page name"),
+        ("page" = String, Path, description = "SDUI page name"),
         ("target_env_id" = String, Query, description = "Target env (RLS context)")
     ),
     responses(
-        (status = 200, description = "RFW page definition (rendered by Sentin8:Dash)", body = sentin8::rfw::AdminUiResponse),
+        (status = 200, description = "SDUI page definition (rendered by Sentin8:Dash)", body = sentin8::sdui::AdminUiResponse),
         (status = 403, description = "Caller lacks a sign read/admin scope"),
         (status = 404, description = "Unknown page"),
     ),
@@ -139,7 +139,7 @@ pub async fn get_admin_ui(
                 "Provider mode (stub/qtsp), provider URL, and the provider credential secret_ref are environment variables on the Sign service (SENTIN8_SIGN_*). QES refuses to mint without a qualified provider - no silent downgrade.",
             ))
             .build(),
-        p if sentin8::rfw::policy_page("sentin8:sign", p).is_some() => sentin8::rfw::policy_page(
+        p if sentin8::sdui::policy_page("sentin8:sign", p).is_some() => sentin8::sdui::policy_page(
             "sentin8:sign", p,
         )
         .expect("policy_page checked in guard")
@@ -151,7 +151,7 @@ pub async fn get_admin_ui(
     Ok(Json(AdminUiResponse::page(def)))
 }
 
-/// `GET /v1/admin/{resource}` - returns admin data rows for RFW tables.
+/// `GET /v1/admin/{resource}` - returns admin data rows for SDUI tables.
 #[utoipa::path(
     get,
     path = "/v1/admin/{resource}",
@@ -160,7 +160,7 @@ pub async fn get_admin_ui(
         ("target_env_id" = String, Query, description = "Target env (RLS context)")
     ),
     responses(
-        (status = 200, description = "The resource's rows for the RFW table", body = sentin8::rfw::policy_pages::AdminDataRows),
+        (status = 200, description = "The resource's rows for the SDUI table", body = sentin8::sdui::policy_pages::AdminDataRows),
         (status = 403, description = "Caller lacks a sign read/admin scope"),
         (status = 404, description = "Unknown resource"),
     ),
@@ -185,7 +185,7 @@ pub async fn get_admin_data(
     path = "/v1/admin/requests",
     params(("target_env_id" = String, Query, description = "Target env (RLS context)")),
     responses(
-        (status = 200, description = "The requests rows for the RFW table", body = sentin8::rfw::policy_pages::AdminDataRows),
+        (status = 200, description = "The requests rows for the SDUI table", body = sentin8::sdui::policy_pages::AdminDataRows),
         (status = 403, description = "Caller lacks a sign read/admin scope"),
     ),
     security(("sentin8:sign:admin" = [])),
@@ -283,7 +283,7 @@ async fn admin_data(
     Ok(Json(serde_json::Value::Array(rows)))
 }
 
-// ── Local RFW widget helpers (the per-service convention - every
+// ── Local SDUI widget helpers (the per-service convention - every
 // service defines these constructors at the bottom of its admin_ui;
 // the dash renders the definitions, the SDK only carries the types).
 
@@ -300,8 +300,8 @@ fn table_with_actions(
     columns: Vec<WidgetDataTableColumn>,
     endpoint: &str,
     row_actions: Vec<WidgetButton>,
-) -> RemoteWidget {
-    RemoteWidget::DataTable(WidgetDataTable {
+) -> SduiWidget {
+    SduiWidget::DataTable(WidgetDataTable {
         columns,
         data_endpoint: endpoint.into(),
         sortable: true,
@@ -330,11 +330,11 @@ fn row_action_post(label: &str, endpoint: &str) -> WidgetButton {
         icon: None,
     }
 }
-fn card(title: &str, body: &str) -> RemoteWidget {
-    RemoteWidget::Card(WidgetCard {
+fn card(title: &str, body: &str) -> SduiWidget {
+    SduiWidget::Card(WidgetCard {
         title: Some(title.into()),
         subtitle: None,
-        children: vec![RemoteWidget::Text(WidgetText {
+        children: vec![SduiWidget::Text(WidgetText {
             text: body.into(),
             text_type: WidgetTextType::Body,
             align: TextAlign::Left,
