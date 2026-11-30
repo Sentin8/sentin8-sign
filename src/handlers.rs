@@ -441,7 +441,7 @@ pub async fn create_request(
     .map_err(|e| (StatusCode::BAD_REQUEST, format!("documents: {e}")))?;
 
     let mut tx = begin_tenant_tx(&state.pool, env_id).await?;
-    let row: RequestRow = sqlx::query_as(
+    let inserted = sqlx::query_as::<_, RequestRow>(
         r#"INSERT INTO sign.signature_requests
              (title, status, signature_level, documents, idempotency_key, expires_at, created_by, env_id)
            VALUES ($1, 'open', $2, $3, $4, $5, $6, $7)
@@ -456,14 +456,34 @@ pub async fn create_request(
     .bind(a.sub())
     .bind(env_id)
     .fetch_one(&mut *tx)
-    .await
-    .map_err(|e| match &e {
-        sqlx::Error::Database(d) if d.is_unique_violation() => (
-            StatusCode::CONFLICT,
-            "idempotency_key already used for this environment".into(),
-        ),
-        _ => db_err(e),
-    })?;
+    .await;
+
+    let row: RequestRow = match inserted {
+        Ok(r) => r,
+        Err(sqlx::Error::Database(d)) if d.is_unique_violation() => {
+            // An idempotent retry is NOT a conflict, but PostgreSQL aborts the
+            // whole transaction on a constraint violation, so the replay cannot
+            // SELECT on the aborted transaction. A FRESH transaction (with the
+            // tenant context re-applied by begin_tenant_tx) reads the row the
+            // first attempt stored and returns it unchanged with 200.
+            drop(tx);
+            let mut tx = begin_tenant_tx(&state.pool, env_id).await?;
+            let existing: RequestRow = sqlx::query_as(
+                r#"SELECT id, title, status, signature_level, documents, expires_at,
+                          created_by, env_id, completed_at, created_at, updated_at
+                     FROM sign.signature_requests
+                    WHERE env_id = $1 AND idempotency_key = $2"#,
+            )
+            .bind(env_id)
+            .bind(req.idempotency_key.as_deref().filter(|k| !k.is_empty()))
+            .fetch_one(&mut *tx)
+            .await
+            .map_err(db_err)?;
+            tx.commit().await.map_err(db_err)?;
+            return Ok((StatusCode::OK, axum::Json(RequestCreated { request: existing.metadata() })));
+        }
+        Err(e) => return Err(db_err(e)),
+    };
 
     // Signer rows - the fixed signer set (same transaction).
     for user_id in &req.signers {
