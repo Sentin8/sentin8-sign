@@ -177,7 +177,7 @@ pub fn print(section: Option<String>) -> anyhow::Result<()> {
             schedule_type: "sign-expiry-sweep",
             cron_expression: "0 4 * * *",
             timezone: "UTC",
-            target_config: r#"{"internalPath": "/v1/internal/schedules/run", "scheduleType": "sign-expiry-sweep"}"#,
+            target_config: r#"{"internalPath": "/v1/internal", "scheduleType": "sign-expiry-sweep"}"#,
             max_retries: 3,
         }],
         audit_findings: None,
