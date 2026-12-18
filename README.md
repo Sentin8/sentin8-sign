@@ -110,7 +110,7 @@ graph TD
   caller's process.
 - **Rejected: per-vertical implementations.** Violates the
   zero-vertical-duplication rule and the platform's single-ceremony
-  ownership of signing (the auth BUSINESS.md "delegated to bank8" note
+  ownership of signing (the auth BUSINESS.md "delegated to example" note
   was a vertical reference inside core platform docs - a defect fixed
   by this service).
 
