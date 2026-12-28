@@ -71,29 +71,29 @@ ALTER TABLE sign.signers FORCE ROW LEVEL SECURITY;
 -- never business logic; db-design §7.0 binding rule).
 DROP POLICY IF EXISTS requests_select ON sign.signature_requests;
 CREATE POLICY requests_select ON sign.signature_requests
-    FOR SELECT USING (sentin8_current_env_id() = env_id);
+    FOR SELECT USING (sentin8_context_initialized() AND sentin8_current_env_id() = env_id);
 DROP POLICY IF EXISTS requests_insert ON sign.signature_requests;
 CREATE POLICY requests_insert ON sign.signature_requests
-    FOR INSERT WITH CHECK (sentin8_current_env_id() = env_id);
+    FOR INSERT WITH CHECK (sentin8_context_initialized() AND sentin8_current_env_id() = env_id);
 DROP POLICY IF EXISTS requests_update ON sign.signature_requests;
 CREATE POLICY requests_update ON sign.signature_requests
-    FOR UPDATE USING (sentin8_current_env_id() = env_id);
+    FOR UPDATE USING (sentin8_context_initialized() AND sentin8_current_env_id() = env_id);
 DROP POLICY IF EXISTS requests_delete ON sign.signature_requests;
 CREATE POLICY requests_delete ON sign.signature_requests
-    FOR DELETE USING (sentin8_current_env_id() = env_id);
+    FOR DELETE USING (sentin8_context_initialized() AND sentin8_current_env_id() = env_id);
 
 DROP POLICY IF EXISTS signers_select ON sign.signers;
 CREATE POLICY signers_select ON sign.signers
-    FOR SELECT USING (sentin8_current_env_id() = env_id);
+    FOR SELECT USING (sentin8_context_initialized() AND sentin8_current_env_id() = env_id);
 DROP POLICY IF EXISTS signers_insert ON sign.signers;
 CREATE POLICY signers_insert ON sign.signers
-    FOR INSERT WITH CHECK (sentin8_current_env_id() = env_id);
+    FOR INSERT WITH CHECK (sentin8_context_initialized() AND sentin8_current_env_id() = env_id);
 DROP POLICY IF EXISTS signers_update ON sign.signers;
 CREATE POLICY signers_update ON sign.signers
-    FOR UPDATE USING (sentin8_current_env_id() = env_id);
+    FOR UPDATE USING (sentin8_context_initialized() AND sentin8_current_env_id() = env_id);
 DROP POLICY IF EXISTS signers_delete ON sign.signers;
 CREATE POLICY signers_delete ON sign.signers
-    FOR DELETE USING (sentin8_current_env_id() = env_id);
+    FOR DELETE USING (sentin8_context_initialized() AND sentin8_current_env_id() = env_id);
 
 -- ── Grants ─────────────────────────────────────────────────────────────────
 
