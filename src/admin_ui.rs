@@ -48,17 +48,9 @@ fn resolve_env_id(
     let token_env = a.env_id();
     match requested {
         Some(env) if env != token_env => {
-            if a.has_scope("sentin8:sys:admin")
-                || a.has_scope("sentin8:sys:env:admin")
-                || a.has_scope("sentin8:sys:org:admin")
-            {
-                Ok(env.to_string())
-            } else {
-                Err((
-                    StatusCode::FORBIDDEN,
-                    "caller has no role in the target environment".into(),
-                ))
-            }
+            // Cross-env authority (hardening §3.23.4): the shared rule.
+            a.authorize_target_env(env)?;
+            Ok(env.to_string())
         }
         _ => Ok(token_env.to_string()),
     }
